@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxE4sG6jSTO_qyxZpr2A6t9g2jkbXeQP7MyRC3twZLfYEk-Jqs4AxE0gUZH03eJ0Egc/exec;
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyITS8EbtNgGWFp1981vr8jS0DrKb0gUKkVqXiD8KWkxFxJXN1o4y-Rx5E6faMWamZfLg/exec;
 const bgMusic = document.getElementById('bgMusic');
 const bgCanvas = document.getElementById('bgCanvas');
 const ctxBg = bgCanvas.getContext('2d');
@@ -198,18 +198,30 @@ let onlineHistory = [];
 
 function fetchHistoryFromOnline() {
   const tbody = document.getElementById('historyTableBody');
-  tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Mengambil data... ⏳</td></tr>`;
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:15px;">Mengambil data... ⏳</td></tr>`;
+  }
 
-  fetch(GOOGLE_SCRIPT_URL)
-    .then(res => res.json())
+  // Menambahkan redirect: 'follow' agar browser mau mengikuti URL redirect dari Google
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "GET",
+    redirect: "follow"
+  })
+    .then(res => {
+      if (!res.ok) throw new Error("Network response was not ok");
+      return res.json();
+    })
     .then(data => {
+      console.log("Data diterima:", data);
       onlineHistory = data;
       renderHistoryTable(data);
       startFloatingMessages(data);
     })
     .catch(err => {
-      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Gagal memuat history.</td></tr>`;
-      console.error(err);
+      console.error("Error Fetching History:", err);
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#ff6b6b; padding:15px;">Gagal memuat history. Coba refresh halaman ya!</td></tr>`;
+      }
     });
 }
 
