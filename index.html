@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Special for Rebecca ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+  <audio id="bgMusic" loop preload="auto">
+    <source src="romeoandjulietclassical.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="main-wrapper">
+    <section id="sectionName" class="card-section active">
+      <h2>Welcome ✨</h2>
+      <p>Enter your name:</p>
+      <input type="text" id="initialName" placeholder="text..." required>
+      <button class="btn-primary" onclick="submitNameAndScroll()">Start</button>
+    </section>
+
+    <section id="sectionStory" class="card-section">
+      <div class="pov-header">
+        <h3>POV: Elion seeing Rebecca</h3>
+      </div>
+      
+      <div class="story-container">
+        <div class="story-text-box">
+          <h4>Light Amidst the Shadows</h4>
+          <p id="typingText"></p>
+        </div>
+        <div class="slider-box">
+          <div class="slider-wrapper" id="sliderWrapper">
+            <div class="slide"><img src="beccaaa.jpeg" alt="Rebecca 1"></div>
+            <div class="slide"><img src="beccacamata.jpeg" alt="Rebecca 2"></div>
+            <div class="slide"><img src="beccacantik.jpeg" alt="Rebecca 3"></div>
+            <div class="slide"><img src="beccafineshyt.jpeg" alt="Rebecca 4"></div>
+            <div class="slide"><img src="beccaflower.jpeg" alt="Rebecca 5"></div>
+            <div class="slide"><img src="beccahitam.jpeg" alt="Rebecca 6"></div>
+            <div class="slide"><img src="beccaputih.jpeg" alt="Rebecca 7"></div>
+            <div class="slide"><img src="ebecca.jpeg" alt="Rebecca 8"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary margin-top" onclick="scrollToSection('sectionImpression')">Next ➔</button>
+    </section>
+
+    <section id="sectionImpression" class="card-section">
+      <h3>First Impression for Rebecca</h3>
+      <p>go texting:</p>
+
+      <div class="star-rating">
+        <span>Rating:</span>
+        <div class="stars" id="starContainer">
+          <span class="star" onclick="setRating(1)">★</span>
+          <span class="star" onclick="setRating(2)">★</span>
+          <span class="star" onclick="setRating(3)">★</span>
+          <span class="star" onclick="setRating(4)">★</span>
+          <span class="star" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+
+      <textarea id="impressionText" placeholder="First Impression..."></textarea>
+      
+      <div class="btn-group">
+        <button class="btn-primary" onclick="submitImpression()">Send</button>
+        <button class="btn-secondary" onclick="openHistoryModal()">Check History</button>
+      </div>
+    </section>
+
+  </div>
+  <div id="finalOverlay" class="final-overlay">
+    <div class="heart-canvas-container">
+      <canvas id="heartCanvas"></canvas>
+      <div class="caligraphy-text">Rebecca</div>
+    </div>
+
+    <div id="floatingContainer" class="floating-container"></div>
+
+    <div class="history-table-box">
+      <h3>History Message & Rating</h3>
+      <div class="table-scroll">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Rating</th>
+              <th>Pesan First Impression</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-secondary margin-top" onclick="closeFinalOverlay()">✕ Tutup / Kembali</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
