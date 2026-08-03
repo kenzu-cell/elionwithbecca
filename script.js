@@ -1,3 +1,4 @@
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxE4sG6jSTO_qyxZpr2A6t9g2jkbXeQP7MyRC3twZLfYEk-Jqs4AxE0gUZH03eJ0Egc/exec";
 const bgMusic = document.getElementById('bgMusic');
 const bgCanvas = document.getElementById('bgCanvas');
 const ctxBg = bgCanvas.getContext('2d');
@@ -12,7 +13,6 @@ function resizeBgCanvas() {
 window.addEventListener('resize', resizeBgCanvas);
 resizeBgCanvas();
 
-// Partikel Bling-bling Kecil
 for (let i = 0; i < 60; i++) {
   bgParticles.push({
     x: Math.random() * bgCanvas.width,
@@ -35,7 +35,6 @@ function animateBg() {
       ctxBg.fill();
     });
   } else {
-    // Animasi Kembang Api saat di mode Overlay Final
     ctxBg.fillStyle = 'rgba(13, 2, 26, 0.2)';
     ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
     if (Math.random() < 0.08) createFirework();
@@ -45,7 +44,6 @@ function animateBg() {
 }
 animateBg();
 
-/* --- 2. SUBMIT NAMA, PLAY MUSIK, & AUTO SCROLL --- */
 let userName = "";
 
 function submitNameAndScroll() {
@@ -56,19 +54,11 @@ function submitNameAndScroll() {
   }
   userName = input.value.trim();
 
-  // Memutar Musik lagu.mp3 Secara Otomatis
   if (bgMusic) {
-    bgMusic.play().then(() => {
-      console.log("Musik lagu.mp3 berhasil diputar secara otomatis!");
-    }).catch((err) => {
-      console.log("Catatan: Klik user diperlukan oleh browser untuk memutar suara.", err);
-    });
+    bgMusic.play().catch((err) => console.log("Audio terhalang autoplay browser"));
   }
 
-  // Smooth Auto Scroll ke Seksi Story
   scrollToSection('sectionStory');
-  
-  // Jalankan Autotext Story
   if (typeIndex === 0) typeStory();
 }
 
@@ -76,7 +66,6 @@ function scrollToSection(id) {
   document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
 }
 
-/* --- 3. AUTOTEXT STORY & SLIDER 8 FOTO --- */
 const storyText = `Rebecca’s world is a canvas painted in soft hues and natural light. She finds beauty in simple things: the warmth of the afternoon sun filtering through the leaves, the crisp laughter of a friend, and the gentle touch of an animal’s fur. Her presence radiates peace, as if she carries a touch of magic wherever she goes. One afternoon, as the sun began to set on the western horizon, Rebecca sat by the edge of a tranquil pond. She held an old book, yet her thoughts wandered freely. A butterfly alighted on her shoulder, as if wishing to share the secrets of the universe. Rebecca smiled, feeling an indescribable connection to the world around her. "Beauty is what you carry in your heart," she whispered softly—more to herself than to anyone else.`;
 
 let typeIndex = 0;
@@ -88,7 +77,6 @@ function typeStory() {
   }
 }
 
-// Loop Slider 8 Foto
 let currentSlide = 0;
 const sliderWrapper = document.getElementById('sliderWrapper');
 setInterval(() => {
@@ -104,12 +92,6 @@ function setRating(rating) {
     s.classList.toggle('active', idx < rating);
   });
 }
-
-function getStoredHistory() {
-  const data = localStorage.getItem('rebecca_first_impressions');
-  return data ? JSON.parse(data) : [];
-}
-
 function submitImpression() {
   const text = document.getElementById('impressionText').value.trim();
   if (!text) {
@@ -121,29 +103,35 @@ function submitImpression() {
     return;
   }
 
-  // Simpan Data
-  const history = getStoredHistory();
-  history.push({ name: userName || "Anonim", rating: currentRating, message: text });
-  localStorage.setItem('rebecca_first_impressions', JSON.stringify(history));
-
-  // Reset Input
-  document.getElementById('impressionText').value = "";
-  setRating(0);
-
-  // Buka Canvas Love & History
-  openFinalOverlay();
+  const payload = {
+    name: userName || "Anonim",
+    rating: currentRating,
+    message: text
+  };
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    document.getElementById('impressionText').value = "";
+    setRating(0);
+    openFinalOverlay();
+  })
+  .catch(err => {
+    alert("Gagal mengirim data. Coba lagi ya!");
+    console.error(err);
+  });
 }
-
 function openFinalOverlay() {
   document.getElementById('finalOverlay').style.display = 'block';
   isFireworksMode = true;
   
-  // Reset & Jalankan Heart Canvas Kustom
   startCustomHeartCanvas();
   
-  // Tampilkan Pesan Melayang & Tabel History
-  renderHistoryTable();
-  startFloatingMessages();
+  // Ambil history terbaru langsung dari Google Sheets
+  fetchHistoryFromOnline();
 }
 
 function closeFinalOverlay() {
@@ -206,14 +194,32 @@ function startCustomHeartCanvas() {
 
   drawHeart();
 }
-function renderHistoryTable() {
-  const history = getStoredHistory();
+let onlineHistory = [];
+
+function fetchHistoryFromOnline() {
   const tbody = document.getElementById('historyTableBody');
-  if (history.length === 0) {
+  tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Mengambil data... ⏳</td></tr>`;
+
+  fetch(GOOGLE_SCRIPT_URL)
+    .then(res => res.json())
+    .then(data => {
+      onlineHistory = data;
+      renderHistoryTable(data);
+      startFloatingMessages(data);
+    })
+    .catch(err => {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Gagal memuat history.</td></tr>`;
+      console.error(err);
+    });
+}
+
+function renderHistoryTable(data) {
+  const tbody = document.getElementById('historyTableBody');
+  if (!data || data.length === 0) {
     tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">Belum ada pesan tersimpan.</td></tr>`;
     return;
   }
-  tbody.innerHTML = history.map(item => `
+  tbody.innerHTML = data.map(item => `
     <tr>
       <td><strong>${item.name}</strong></td>
       <td style="color:#ffca28;">${'★'.repeat(item.rating)}</td>
@@ -223,13 +229,13 @@ function renderHistoryTable() {
 }
 
 let floatInterval;
-function startFloatingMessages() {
+function startFloatingMessages(data) {
+  stopFloatingMessages();
   const container = document.getElementById('floatingContainer');
-  const history = getStoredHistory();
-  if (history.length === 0) return;
+  if (!data || data.length === 0) return;
 
   floatInterval = setInterval(() => {
-    const item = history[Math.floor(Math.random() * history.length)];
+    const item = data[Math.floor(Math.random() * data.length)];
     const el = document.createElement('div');
     el.className = 'floating-msg';
     el.innerHTML = `<strong>${item.name}</strong>: "${item.message}" (${'★'.repeat(item.rating)})`;
@@ -246,10 +252,9 @@ function stopFloatingMessages() {
 }
 
 function openHistoryModal() {
-  renderHistoryTable();
   document.getElementById('finalOverlay').style.display = 'block';
+  fetchHistoryFromOnline();
 }
-
 let fwParticles = [];
 function createFirework() {
   const x = Math.random() * bgCanvas.width;
