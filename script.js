@@ -1,4 +1,7 @@
+// ⚠️ MASUKKAN LINK APPS SCRIPT /exec KAMU DI SINI:
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyITS8EbtNgGWFp1981vr8jS0DrKb0gUKkVqXiD8KWkxFxJXN1o4y-Rx5E6faMWamZfLg/exec";
+
+/* --- 1. SISTEM MUSIK LOKAL & BLING-BLING BACKGROUND --- */
 const bgMusic = document.getElementById('bgMusic');
 const bgCanvas = document.getElementById('bgCanvas');
 const ctxBg = bgCanvas.getContext('2d');
@@ -44,6 +47,7 @@ function animateBg() {
 }
 animateBg();
 
+/* --- 2. SUBMIT NAMA & AUTO SCROLL --- */
 let userName = "";
 
 function submitNameAndScroll() {
@@ -66,6 +70,7 @@ function scrollToSection(id) {
   document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
 }
 
+/* --- 3. AUTOTEXT STORY & SLIDER 8 FOTO --- */
 const storyText = `Rebecca’s world is a canvas painted in soft hues and natural light. She finds beauty in simple things: the warmth of the afternoon sun filtering through the leaves, the crisp laughter of a friend, and the gentle touch of an animal’s fur. Her presence radiates peace, as if she carries a touch of magic wherever she goes. One afternoon, as the sun began to set on the western horizon, Rebecca sat by the edge of a tranquil pond. She held an old book, yet her thoughts wandered freely. A butterfly alighted on her shoulder, as if wishing to share the secrets of the universe. Rebecca smiled, feeling an indescribable connection to the world around her. "Beauty is what you carry in your heart," she whispered softly—more to herself than to anyone else.`;
 
 let typeIndex = 0;
@@ -84,6 +89,7 @@ setInterval(() => {
   sliderWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
 }, 3000);
 
+/* --- 4. RATING BINTANG & SIMPAN KE GOOGLE SHEETS --- */
 let currentRating = 0;
 function setRating(rating) {
   currentRating = rating;
@@ -92,6 +98,7 @@ function setRating(rating) {
     s.classList.toggle('active', idx < rating);
   });
 }
+
 function submitImpression() {
   const text = document.getElementById('impressionText').value.trim();
   if (!text) {
@@ -108,6 +115,7 @@ function submitImpression() {
     rating: currentRating,
     message: text
   };
+
   fetch(GOOGLE_SCRIPT_URL, {
     method: "POST",
     mode: "no-cors",
@@ -124,13 +132,13 @@ function submitImpression() {
     console.error(err);
   });
 }
+
+/* --- 5. OVERLAY FINAL & TARIK DATA ONLINE --- */
 function openFinalOverlay() {
   document.getElementById('finalOverlay').style.display = 'block';
   isFireworksMode = true;
   
   startCustomHeartCanvas();
-  
-  // Ambil history terbaru langsung dari Google Sheets
   fetchHistoryFromOnline();
 }
 
@@ -139,6 +147,8 @@ function closeFinalOverlay() {
   isFireworksMode = false;
   stopFloatingMessages();
 }
+
+/* --- 6. ANIMASI HEART CANVAS --- */
 function startCustomHeartCanvas() {
   const canvas = document.getElementById("heartCanvas");
   const ctx = canvas.getContext("2d");
@@ -194,6 +204,8 @@ function startCustomHeartCanvas() {
 
   drawHeart();
 }
+
+/* --- 7. BACA HISTORY DARI DATABASE ONLINE --- */
 let onlineHistory = [];
 
 function fetchHistoryFromOnline() {
@@ -202,23 +214,21 @@ function fetchHistoryFromOnline() {
     tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:15px;">Mengambil data... ⏳</td></tr>`;
   }
 
-  // Menambahkan redirect: 'follow' agar browser mau mengikuti URL redirect dari Google
   fetch(GOOGLE_SCRIPT_URL, {
     method: "GET",
     redirect: "follow"
   })
     .then(res => {
-      if (!res.ok) throw new Error("Network response was not ok");
+      if (!res.ok) throw new Error("Network response error");
       return res.json();
     })
     .then(data => {
-      console.log("Data diterima:", data);
       onlineHistory = data;
       renderHistoryTable(data);
       startFloatingMessages(data);
     })
     .catch(err => {
-      console.error("Error Fetching History:", err);
+      console.error("Error:", err);
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#ff6b6b; padding:15px;">Gagal memuat history. Coba refresh halaman ya!</td></tr>`;
       }
@@ -267,6 +277,8 @@ function openHistoryModal() {
   document.getElementById('finalOverlay').style.display = 'block';
   fetchHistoryFromOnline();
 }
+
+/* --- 8. LOGIKA KEMBANG API --- */
 let fwParticles = [];
 function createFirework() {
   const x = Math.random() * bgCanvas.width;
