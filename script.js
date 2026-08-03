@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyITS8EbtNgGWFp1981vr8jS0DrKb0gUKkVqXiD8KWkxFxJXN1o4y-Rx5E6faMWamZfLg/exec;
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyITS8EbtNgGWFp1981vr8jS0DrKb0gUKkVqXiD8KWkxFxJXN1o4y-Rx5E6faMWamZfLg/exec";
 const bgMusic = document.getElementById('bgMusic');
 const bgCanvas = document.getElementById('bgCanvas');
 const ctxBg = bgCanvas.getContext('2d');
